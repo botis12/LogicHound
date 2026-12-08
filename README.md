@@ -1,5 +1,11 @@
 # LogicHound
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests: 356 passing](https://img.shields.io/badge/tests-356%20passing-brightgreen.svg)](#tests)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Release](https://img.shields.io/github/v/release/botis12/LogicHound?label=release&color=orange)](https://github.com/botis12/LogicHound/releases)
+
 **Guard-first, detection-first security scanner for IDOR / broken access control and other web bug classes — built for authorized bug-bounty testing.**
 
 LogicHound replays requests you are authorized to make as several identities (a
@@ -7,6 +13,24 @@ baseline user, other logged-in users, and an unauthenticated client), diffs the
 responses, and runs a set of modular **detection packs**. It flags likely issues
 for a human to verify and turns them into bounty-style Markdown report drafts.
 Use it from the **CLI** or the **desktop GUI**.
+
+## Why LogicHound
+
+- **Scope is enforced, not suggested.** A hard allowlist (`logichound/guard.py`)
+  checks every outbound request, and nothing runs without `--i-am-authorized`.
+  Out-of-scope hosts are refused, and there is deliberately no bypass.
+- **Detection-first, human-verified.** LogicHound replays requests you are
+  authorized to make as several identities and diffs the responses. It flags
+  *likely* IDOR / access-control issues with confidence scores and
+  false-positive filtering. It never autonomously exploits anything.
+- **From lead to report.** Findings become bounty-style Markdown report drafts
+  (HackerOne / Bugcrowd layout, secrets redacted), tracked in a findings memory
+  so known false positives stay filtered.
+
+![LogicHound demo: the authorization gate refuses a run without --i-am-authorized; a dry-run lists the in-scope endpoints and skips an out-of-scope URL without sending requests; the scope guard accepts an in-scope target and refuses an out-of-scope one](docs/demo.png)
+
+*Offline demo using `config.example.yaml` and `urls.example.txt`: the
+authorization gate, a dry-run (no requests sent) and the scope guard.*
 
 > [!WARNING]
 > ## Responsible / Authorized use only
@@ -199,7 +223,9 @@ python -m pytest -q
 
 ## Contributing
 
-Contributions are welcome. Please:
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
+testing and pull-request guidelines, and [SECURITY.md](SECURITY.md) for reporting
+vulnerabilities in LogicHound itself. Please:
 
 1. Open an issue describing the bug or proposal before large changes.
 2. Keep the safety properties intact: every request goes through the scope

@@ -7,8 +7,8 @@ inside LogicHound's scope allowlist (logichound/guard.py). There is
 deliberately no bypass, exactly like the rest of LogicHound.
 
 Put it in FRONT of any HexStrike invocation so a target can only ever be one
-you are authorized to test (your own lab / in-scope program), never Meta,
-Microsoft, or any production host.
+you are authorized to test (your own lab / in-scope program), never an
+out-of-scope or third-party production host.
 
 Examples
 --------

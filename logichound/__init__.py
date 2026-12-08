@@ -7,4 +7,4 @@ responses to surface likely IDOR / broken-access-control findings for human revi
 Use ONLY against targets you are explicitly authorized to test.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
