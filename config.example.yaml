@@ -1,0 +1,151 @@
+# logichound example config
+#
+# Only list hosts you are EXPLICITLY authorized to test.
+# scope is a hard allowlist: a host matches if it equals an entry or is a
+# subdomain of it (e.g. "example.com" also allows "api.example.com").
+
+scope:
+  - ginandjuice.shop        # PortSwigger's intentionally-vulnerable demo
+
+# requests per second (global). Keep it polite.
+rate_limit: 2.0
+timeout: 15.0
+verify_tls: true
+
+# The FIRST user is the "baseline" (assumed authorized for the URLs in urls.txt).
+# Every other user + an automatic unauthenticated identity are replayed against it.
+users:
+  - name: alice            # baseline - owns the data in urls.txt
+    cookies:
+      session: REPLACE_WITH_ALICE_SESSION_COOKIE
+    headers:
+      User-Agent: logichound/0.1 (authorized testing)
+
+  - name: bob              # second, lower-privileged user
+    cookies:
+      session: REPLACE_WITH_BOB_SESSION_COOKIE
+
+  # You can add more users. Example token-based identity:
+  # - name: carol
+  #   token: REPLACE_WITH_CAROL_BEARER_TOKEN
+
+
+# ---------------------------------------------------------------------------
+# MULTI-ACCOUNT IDOR (accounts: alias for users:)
+# First entry = owner / baseline. Second+ = other identities for horizontal
+# access checks. Secrets stay in this file (or env) — never on the CLI.
+# ---------------------------------------------------------------------------
+# accounts:
+#   - name: userA
+#     cookies:
+#       session: REPLACE_WITH_USER_A_SESSION
+#     headers:
+#       User-Agent: logichound/0.2 (authorized testing)
+#   - name: userB
+#     cookies:
+#       session: REPLACE_WITH_USER_B_SESSION
+#
+# ---------------------------------------------------------------------------
+# OPTIONAL: auth: block for explicit two-role session authentication.
+# When present, logichound uses these roles (role A = owner/baseline, role B
+# = lower-privileged) instead of / in addition to establishing sessions via
+# form-login. Max two roles. Credentials/cookies/tokens are never printed.
+#
+# After form OR oauth2 login, ALL cookies from the client jar (including AWS
+# ALB stickiness cookies AWSALB / AWSALBCORS) are kept in the session — not
+# just the named session_cookie.
+#
+# auth:
+#   roles:
+#     # Role A (owner / baseline) — static session cookie or bearer token
+#     - name: admin
+#       cookies:
+#         session: REPLACE_WITH_ADMIN_SESSION
+#         # AWSALB: REPLACE_WITH_ADMIN_AWSALB
+#         # AWSALBCORS: REPLACE_WITH_ADMIN_AWSALBCORS
+#       headers:
+#         User-Agent: logichound/0.2 (authorized testing)
+#       # token: REPLACE_WITH_ADMIN_BEARER_TOKEN
+#
+#     # Role B — classic single-POST form login
+#     - name: user
+#       login:
+#         type: form
+#         url: https://example.com/login
+#         method: POST
+#         fields:
+#           username: bob
+#           password: REPLACE_WITH_BOB_PASSWORD
+#         session_cookie: session
+#
+# ---------------------------------------------------------------------------
+# ginandjuice.shop — OAuth2 resource-owner password grant (PortSwigger demo).
+# Public demo accounts (documented by PortSwigger): carlos/hunter2, wiener/peter.
+# Replace the passwords below with REPLACE_ placeholders in shared configs;
+# for a local authorized run you may put the real demo passwords.
+#
+# auth:
+#   roles:
+#     - name: carlos
+#       login:
+#         type: oauth2_password
+#         url: https://ginandjuice.shop/login
+#         fields:
+#           username: carlos
+#           password: REPLACE_WITH_CARLOS_PASSWORD
+#         session_cookie: session
+#         # Optional overrides (auto-detected from HTML data-* if omitted):
+#         # token_url: https://ginandjuice.shop/oauth2/token
+#         # session_url: https://ginandjuice.shop/auth/session
+#         # client_id: ginandjuice-web
+#         # scope: "account orders"
+#
+#     - name: wiener
+#       login:
+#         type: oauth2_password
+#         url: https://ginandjuice.shop/login
+#         fields:
+#           username: wiener
+#           password: REPLACE_WITH_WIENER_PASSWORD
+#         session_cookie: session
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Optional: tuning for `--discover` (arjun / ffuf). All keys optional.
+# ---------------------------------------------------------------------------
+# recon:
+#   wordlist: C:\wordlists\small.txt   # default: small built-in list
+#   max_arjun_endpoints: 20
+#   max_ffuf_origins: 5
+#   arjun_timeout: 120                 # seconds per arjun run
+#   ffuf_maxtime: 90                   # seconds per ffuf run
+#   max_new_urls: 500
+
+# Optional ecosystem: block (used by --ecosystem). All keys optional.
+ecosystem:
+  katana_bin: katana          # crawler binary (PATH name or absolute path)
+  nuclei_bin: nuclei          # template scanner binary
+  katana_depth: 3
+  nuclei_profile: fast        # fast | balanced | thorough (default: fast)
+  # Explicit overrides (null => use the profile above):
+  nuclei_severity: null       # e.g. "critical,high"
+  nuclei_tags: null           # e.g. "cve,exposure"
+  nuclei_rate_limit: null     # nuclei-only req/s; null => profile, else rate_limit
+  max_urls: 2000
+
+# ---------------------------------------------------------------------------
+# Detection packs (detection-only, guard-gated).
+# Built-in packs run automatically behind the scope guard; no config required
+# and NO secrets ever on the command line (put sessions/cookies above or in env).
+#   - idor              multi-account IDOR / broken access control (flagship)
+#   - open_redirect     benign external marker in redirect-like params
+#   - access_control    privileged paths reachable without auth
+#   - ssrf              benign external marker in URL/host params (no internal infra)
+#   - broken_auth       weak session cookies / predictable tokens (observation only)
+#   - mass_assignment   benign innocuous extra field reflected/accepted (no priv fields)
+#   - business_logic    harmless altered price/quantity accepted (GET-only, no orders)
+#
+# A shared false-positive filter (confidence scoring + de-duplication + noise
+# reduction) runs before findings reach the bounty report; each finding carries
+# a Confidence value. The confidence floor below which findings are suppressed
+# is MIN_CONFIDENCE in logichound/packs/fp_filter.py (default 0.25).

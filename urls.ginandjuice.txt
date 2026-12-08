@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# logichound sample target list — ginandjuice.shop ONLY
+# (PortSwigger intentionally-vulnerable demo shop; authorized practice target)
+#
+# Discovered by an authenticated crawl on the box (carlos, oauth2_password).
+# Use with --i-am-authorized and the ginandjuice OAuth2 auth: block
+# (carlos = role A / baseline owner, wiener = role B lower-privileged).
+#
+# Format: optional METHOD then URL. Default method is GET.
+# ---------------------------------------------------------------------------
+
+# --- PRIVATE / OBJECT-REFERENCE endpoints (the ones worth testing) ---------
+# These require a logged-in session; unauth -> 302 to /my-account (login).
+# A real broken-access-control / IDOR shows here: carlos 200, wiener 200
+# high-similarity, BUT unauth denied -> CONFIRMED.
+GET https://ginandjuice.shop/my-account
+GET https://ginandjuice.shop/my-account?id=carlos
+GET https://ginandjuice.shop/my-account?id=wiener
+GET https://ginandjuice.shop/my-account?id=1
+GET https://ginandjuice.shop/my-account?id=2
+GET https://ginandjuice.shop/catalog/cart
+
+# --- PUBLIC pages (expected NOT to be IDORs) -------------------------------
+# Every identity (incl. unauth) gets the same 200 body. With the new
+# public-page rule these are classified PUBLIC, not CONFIRMED, so they stop
+# polluting the report as false positives. Kept here on purpose as a control.
+GET https://ginandjuice.shop/
+GET https://ginandjuice.shop/catalog
+GET https://ginandjuice.shop/catalog/product?productId=1
+GET https://ginandjuice.shop/catalog/product?productId=2
+GET https://ginandjuice.shop/blog
+GET https://ginandjuice.shop/blog/post?postId=3
+GET https://ginandjuice.shop/about

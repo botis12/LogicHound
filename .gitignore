@@ -1,0 +1,59 @@
+# --- Secrets / credentials (never commit) ---
+secrets/
+**/secrets/
+config.yaml
+!config.example.yaml
+.env
+.env.*
+*.env
+*.key
+*.pem
+*.p12
+*.pfx
+*token*.json
+*token*.txt
+sessions.json
+sessions_full.json
+
+# --- Local runtime state / findings ---
+*.db
+*.sqlite
+*.sqlite3
+memory/
+reports/
+submissions/
+gui/run/
+*.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+venv/
+.venv/
+env/
+
+# --- Build / packaging output ---
+build/
+dist/
+*.spec
+*.exe
+*.zip
+LogicHound-release.zip
+
+# --- Private / internal notes (not for public release) ---
+HANDOVER_GR.md
+playbooks/meta.md
+playbooks/microsoft.md
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

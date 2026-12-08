@@ -1,0 +1,5 @@
+# sample urls for dry-run demonstration
+https://ginandjuice.shop/catalog?category=Accessories
+GET https://ginandjuice.shop/my-account?id=2
+https://evil-out-of-scope.com/steal?id=1
+ftp://ginandjuice.shop/nope
