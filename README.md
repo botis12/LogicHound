@@ -210,6 +210,17 @@ Contributions are welcome. Please:
 
 Only submit detection ideas that are appropriate for **authorized** testing.
 
+## Support / Sponsors
+
+LogicHound is free and open source under the MIT license. If it helps your
+authorized testing, you can support it:
+
+- **Star the repo** — it helps other researchers find it.
+- **Sponsor development:** [GitHub Sponsors for @botis12](https://github.com/sponsors/botis12)
+  (the page may not be live yet).
+- **Commercial licensing / paid support:** open a
+  [GitHub Issue](https://github.com/botis12/LogicHound/issues) and we can discuss it.
+
 ## License
 
 [MIT](LICENSE) © 2026 Michail Dionysopoulos (botis12)
